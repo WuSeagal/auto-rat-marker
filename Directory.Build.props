@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <ArtifactsDir>$(RepoRoot)artifacts\</ArtifactsDir>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <Import Project="$(RepoRoot)Local.props" Condition="Exists('$(RepoRoot)Local.props')" />
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(PROBABLY_STOLEN_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen</GameDir>
+    <GameManagedDir>$(GameDir)\Probably Stolen_Data\Managed\</GameManagedDir>
+  </PropertyGroup>
+</Project>

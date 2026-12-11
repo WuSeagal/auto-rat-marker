@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>auto-rat-marker</ID>
+  <Name>Auto Rat Marker</Name>
+  <Author>WuSeagal</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>Marks every rat at a glance. Top-right corner: a red dot for genes below your threshold, a green dot for genes above it, a yellow dot for diseased, starving or dead rats. Bottom-right corner: a check when a rat reaches your weight threshold. Hunger rate works the other way round (lower is better). Set it up in the mod settings; each save keeps its own settings. No gene scanner needed.</Description>
+  <Assemblies>
+    <Assembly>AutoRatMarker.dll</Assembly>
+  </Assemblies>
+</Manifest>
