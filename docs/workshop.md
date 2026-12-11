@@ -13,8 +13,10 @@
 在 repo 根目錄執行：
 
 ```
-dotnet build -c Release
+dotnet build -c Release -p:InstallMod=false
 ```
+
+加 `-p:InstallMod=false` 是為了不把 mod 裝回本機 Mods 資料夾，否則訂閱工作坊版後同一個 mod 會有兩份（見第 6 步）。
 
 `artifacts\mod\auto-rat-marker\` 就是要上傳的內容資料夾（contentfolder），裡面只有：
 
