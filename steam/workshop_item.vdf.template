@@ -1,0 +1,11 @@
+"workshopitem"
+{
+  "appid" "4348910"
+  "publishedfileid" "0"
+  "contentfolder" "<repo>\\artifacts\\mod\\auto-rat-marker"
+  "previewfile" "<repo>\\artifacts\\mod\\auto-rat-marker\\preview.png"
+  "visibility" "2"
+  "title" "Auto Rat Marker"
+  "description" "Marks every rat at a glance: red, green and yellow dots for bad genes, good genes and disease, starvation or death, and a check when a rat reaches your target weight. Set it up in the mod settings; each save keeps its own settings. No gene scanner needed."
+  "changenote" "Version 0.1.0"
+}

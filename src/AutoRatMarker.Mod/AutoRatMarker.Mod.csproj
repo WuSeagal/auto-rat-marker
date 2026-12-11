@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>AutoRatMarker</AssemblyName>
+    <RootNamespace>AutoRatMarker.Mod</RootNamespace>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ModId>auto-rat-marker</ModId>
+    <ModSourceDir>$(RepoRoot)mod\</ModSourceDir>
+    <ModStageDir>$(ArtifactsDir)mod\$(ModId)\</ModStageDir>
+    <ModInstallDir>$(GameDir)\Mods\$(ModId)\</ModInstallDir>
+    <InstallMod Condition="'$(InstallMod)' == ''">true</InstallMod>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\AutoRatMarker.Core\**\*.cs" Exclude="..\AutoRatMarker.Core\bin\**;..\AutoRatMarker.Core\obj\**" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(GameManagedDir)Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(GameManagedDir)0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(GameManagedDir)UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(GameManagedDir)UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(GameManagedDir)UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="StageMod" AfterTargets="Build">
+    <ItemGroup>
+      <_ModSourceFile Include="$(ModSourceDir)**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(ModStageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModStageDir)" />
+    <Copy SourceFiles="@(_ModSourceFile)" DestinationFiles="@(_ModSourceFile->'$(ModStageDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="Staged $(ModId) in $(ModStageDir)" />
+  </Target>
+
+  <Target Name="InstallMod" AfterTargets="StageMod" Condition="'$(InstallMod)' == 'true' And Exists('$(GameDir)\Probably Stolen.exe')">
+    <ItemGroup>
+      <_StagedFile Include="$(ModStageDir)**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(ModInstallDir)" />
+    <Copy SourceFiles="@(_StagedFile)" DestinationFiles="@(_StagedFile->'$(ModInstallDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="Installed $(ModId) to $(ModInstallDir)" />
+  </Target>
+</Project>
