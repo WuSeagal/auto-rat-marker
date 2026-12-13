@@ -28,16 +28,38 @@ A mod for **Probably Stolen** that marks every rat at a glance: red, green and y
 - 左上角留給遊戲原本的標記筆，兩者不會互相蓋到。
 - 沒亮的格子留空、不補位，所以看位置也能分辨是哪一種點。
 
+## 下載
+
+| 版本 | 下載 | 說明 |
+|---|---|---|
+| v0.1.0（預先發行） | [auto-rat-marker-v0.1.0.zip](https://github.com/WuSeagal/auto-rat-marker/releases/download/v0.1.0/auto-rat-marker-v0.1.0.zip) | [更新說明與安裝步驟](https://github.com/WuSeagal/auto-rat-marker/releases/tag/v0.1.0) |
+
+所有版本：[Releases](https://github.com/WuSeagal/auto-rat-marker/releases)
+
 ## 安裝
 
-- **Steam 工作坊**：訂閱後，在遊戲主選單的「Mods」畫面啟用 Auto Rat Marker，然後重開遊戲。
-- **手動**：把 `auto-rat-marker` 資料夾（裡面有 `AutoRatMarker.dll`、`manifest.xml`、`preview.png`、`Localization/`）放進 `<遊戲安裝目錄>\Mods\`，再到「Mods」畫面啟用並重開遊戲。
+**Steam 工作坊**：訂閱後，在遊戲主選單的「Mods」畫面啟用 Auto Rat Marker，然後重開遊戲。
+
+**手動（用上面下載的 zip）**：
+1. 找到遊戲安裝目錄：Steam 遊戲庫 → 對 Probably Stolen 按右鍵 →「管理」→「瀏覽本機檔案」。預設是 `C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen`。
+2. 打開裡面的 `Mods` 資料夾。沒有的話，先開一次遊戲，遊戲會自己建。
+3. 打開 zip，把裡面的 `auto-rat-marker` 資料夾整個拖進 `Mods`。放好之後，這個檔案要存在：`<遊戲安裝目錄>\Mods\auto-rat-marker\manifest.xml`。
+4. 開遊戲，到主選單的「Mods」畫面啟用 Auto Rat Marker，再重開遊戲。
+
+**放錯位置的常見情況**
+- 用「解壓縮全部」會多包一層，變成 `Mods\auto-rat-marker-v0.1.0\auto-rat-marker\`，遊戲只看 `Mods` 下一層，會找不到 mod。把裡面那層 `auto-rat-marker` 拉出來放到 `Mods` 底下即可。
+- 更新版本時，先刪掉舊的 `Mods\auto-rat-marker` 資料夾，再放新的。
+- 已經訂閱工作坊版就不要再手動放一份，同一個 mod 會出現兩份。
 
 啟用時遊戲會列出 mod 要求的權限，這個 mod 是「無」。
 
 ## 設定
 
-在「Mods」畫面打開 Auto Rat Marker 的設定，改完按「套用」，畫面上的老鼠會立刻更新。
+打開設定有兩個地方，打開的是同一個設定視窗：
+- 主選單：「Mods」畫面 → Auto Rat Marker 的設定。
+- 存檔中：按 Esc 開暫停選單 → 「選項」下面的「Auto Rat Marker」按鈕。
+
+改完按「套用」，畫面上的老鼠會立刻更新。
 
 | 區塊 | 欄位 |
 |---|---|
@@ -81,7 +103,7 @@ dotnet test
 dotnet build
 ```
 
-- `dotnet test`：跑純邏輯的 xUnit 測試，包括標記判斷、預設值、設定存讀。
+- `dotnet test`：跑 xUnit 測試，包括標記判斷、預設值、設定存讀，以及用遊戲自己的 mod 載入器檢查 `mod/manifest.xml` 會不會被拒絕。測試專案會參考遊戲的 DLL，所以跟建置一樣要本機裝遊戲。
 - `dotnet build`：
   - 把 mod 整理到 `artifacts/mod/auto-rat-marker/`，同時安裝到 `<遊戲>\Mods\auto-rat-marker\`。
   - 加 `-p:InstallMod=false` 就只整理、不安裝。

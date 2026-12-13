@@ -12,7 +12,7 @@
 | repo／mod ID | `auto-rat-marker` |
 | 顯示名稱 | Auto Rat Marker |
 | 功能 | 依基因與狀態，在老鼠格子右上角畫紅、綠、黃點；體重達標時在右下角打勾 |
-| 改到遊戲的地方 | 物品格的疊加層，postfix `GameItemElement.UpdateMarkOverlay` |
+| 改到遊戲的地方 | 物品格的疊加層，postfix `GameItemElement.UpdateMarkOverlay`；暫停選單多一顆按鈕，postfix `EscapeUIManager.OpenEscapeMenu`；設定視窗開啟前換區塊標題，prefix `ModConfigWindow.Open` |
 | 是否動到存檔 | 會：存檔多一筆 mod 設定文字。拿掉 mod 之後存檔照樣能讀（待驗收） |
 | 權限 | 無（遊戲掃描器實測） |
 
@@ -149,6 +149,15 @@
 - 每個存檔各自一組設定。存在存檔裡：`ModHelper.SetModData("auto-rat-marker", "settings", 文字)`，寫進 `PlayerStore.modData`，跟著存檔一起存。
 - 畫面用遊戲的 Mods 設定視窗（`ModConfig`）。`ModConfig` 本身是全域檔 `ModConfigs/auto-rat-marker.json`，當作「上次用的設定」。
 
+**從哪裡打開**
+- 主選單：「Mods」畫面（遊戲本身的入口，只在主選單）。
+- 存檔中：Esc 暫停選單裡「選項」下面多一顆「Auto Rat Marker」按鈕，打開同一個設定視窗。
+  - 做法：Harmony postfix `EscapeUIManager.OpenEscapeMenu`，複製「選項」按鈕（用 onClick 綁的 `OnOption` 找，找不到再用名稱 `ButtonOption`），拿掉文字的在地化元件後改成 mod 名稱，按鈕所在的 `_EscapeMenu` 面板（固定 300×330、直向排版）高度加一格（按鈕高＋間距）。
+  - 點下去跟「選項」一樣：先關暫停選單，再用 `ModConfigWindow.Open` 開設定視窗。遊戲的設定視窗本身支援存檔中開啟（放在 `meta` 圖層）。
+  - mod 不能碰 `ModLoader`（掃描器的禁用類別），所以傳給 `ModConfigWindow.Open` 的 `LoadedMod` 是自己用 `Init` 拿到的 manifest 建的；設定視窗只讀 `Manifest.ID` 和 `Manifest.Name`。
+  - 加按鈕失敗時只在 log 記一次錯誤、不往外拋，避免弄壞遊戲的暫停選單。
+  - 存檔中開的設定視窗，遊戲設定成按 Esc 不會關（主選單會關）。
+
 **各種情況**
 - 載入存檔（`ModHook.OnGameLoadedEarly`，這時存檔資料已讀入、物品還沒生成）：
   - 存檔裡有記錄：用 `ConfigEntry<T>.Set` 把值填進設定視窗。`Set` 不會觸發 `OnModConfigApplied`，所以不會剛讀出來就寫回去。
@@ -231,14 +240,14 @@ auto-rat-marker/
   - Core 專案只給 xUnit 用。
 - 建置：`dotnet build` 會把 DLL 和 `mod/` 的內容整理到 `artifacts/mod/auto-rat-marker/`，並安裝到 `<遊戲>\Mods\auto-rat-marker\`。加 `-p:InstallMod=false` 就不安裝。
 - 遊戲路徑放在 `Local.props` 的 `GameDir`，或環境變數 `PROBABLY_STOLEN_DIR`，預設是 Steam 預設路徑。
-- 遊戲 DLL 只在本機參考（`Private=false`），不進 repo，也不隨 mod 發佈。
+- 遊戲 DLL 只在本機參考，不進 repo，也不隨 mod 發佈。Mod 專案用 `Private=false`；測試專案例外，見 §7.4。
 - mod 資料夾的內容只有：
   - `AutoRatMarker.dll`
   - `manifest.xml`
   - `preview.png`（mod 列表與工作坊的縮圖，放在 mod 根目錄）
   - `Localization/en.csv`、`Localization/zh.csv`
 
-## 7. 自動測試（xUnit，只測純邏輯，共 40 個）
+## 7. 自動測試（xUnit，共 41 個：純邏輯 40 個＋manifest 1 個）
 
 ### 7.1 標記判斷：`MarkEvaluatorTests`（22 個）
 
@@ -286,14 +295,20 @@ auto-rat-marker/
 | 4～9 | `null`、空字串、不是設定格式的文字、沒有版本號、開關值不是 0／1、門檻不是數字 | 拋出 `SettingsFormatException` |
 | 10 | 文字缺少某些 key、多出不認得的 key | 缺的用預設值，不認得的忽略 |
 
-### 7.4 不寫自動測試、進遊戲驗
+### 7.4 manifest：`ModManifestTests`（1 個）
+
+- 用遊戲自己的 `ModLoader.ParseManifestForTools` 讀 `mod/` 資料夾，要被接受，且 ID、DLL 清單、權限（無）正確。
+- 測試專案因此參考遊戲的 `Assembly-CSharp.dll`、`UnityEngine.CoreModule.dll`，而且要複製到測試輸出資料夾才載得到（不加 `Private=false`）。
+
+### 7.5 不寫自動測試、進遊戲驗
 
 - 畫點和勾的位置
 - 設定視窗
+- 暫停選單的「Auto Rat Marker」按鈕（純 Unity UI 接線，xUnit 測不到）
 - 刷新時機
 - 讀寫存檔的時機
 
-遊戲掃描器的結論已在遊戲外驗過：用遊戲自己的 `ModScanner.Scan`，配合遊戲 `Managed` 資料夾的 assembly 清單，掃整個 mod 資料夾，結果是未拒絕、權限無、0 finding。
+遊戲掃描器的結論已在遊戲外驗過：用遊戲自己的 `ModScanner.ScanWithInactiveBuilds`，配合遊戲 `Managed` 資料夾的 assembly 清單，掃整個 mod 資料夾，結果是未拒絕、權限無、0 finding。最近一次是遊戲 1.0.1.5、含暫停選單按鈕的版本。
 
 ## 8. 進遊戲驗收清單
 
@@ -302,6 +317,9 @@ auto-rat-marker/
 - 患病、挨餓、死亡依開關亮黃點
 - 標記筆的點仍在左上，沒被蓋住；最小的老鼠三顆點不重疊
 - 改完設定按「套用」後，不用重開畫面就更新
+- 存檔中按 Esc，「選項」下面有「Auto Rat Marker」按鈕，面板沒有溢出；點了打開設定視窗，套用後老鼠立刻更新；關掉再開一次 Esc，按鈕仍只有一顆、面板沒有越來越大
+- 從 Esc 入口改的設定，遊戲存檔、回主選單、重新讀檔後還在
+- 存檔中設定視窗開著時按 Esc：記下實際行為（遊戲把這種視窗設成按 Esc 不關，預期是暫停選單疊在上面），確認不會卡住、關得掉
 - 體重達標的老鼠右下打勾（對照提示框的克數）
 - 拖曳中的老鼠（假影）上也看得到點和勾
 - 存檔 A、B 設不同門檻，來回切換後各自正確
@@ -318,13 +336,13 @@ auto-rat-marker/
 
 **專案與 manifest**
 - 目標框架 `netstandard2.1`（Unity 2021.3.45，遊戲的 `netstandard` 是 2.1.0.0）。
-- 參考遊戲自帶的 `0Harmony`（2.4.2）、`Assembly-CSharp`、`UnityEngine.CoreModule`、`UnityEngine.UI`。
+- 參考遊戲自帶的 `0Harmony`（2.4.2）、`Assembly-CSharp`、`UnityEngine.CoreModule`、`UnityEngine.UI`、`Unity.TextMeshPro`、`Unity.Localization`（後兩個給暫停選單按鈕的文字用）。
 - `manifest.xml` 的欄位：
   - `ID`、`Name`、`Author`、`ModVersion`、`Description`
   - `GameVersions/Version`：不填。填錯會在 mod 畫面出現版本不符的警告。
   - `Prerequisites/Mod`
   - `Assemblies/Assembly`：至少一個；是 mod 資料夾內的相對路徑，`.dll` 結尾，不可含 `..`。
-  - `Capabilities/Capability`
+  - `Capabilities/Capability`：`<Capabilities>` 元素必填，少了整個 mod 會被拒絕載入；不需要權限時寫空的 `<Capabilities />`。
 - ID 規則：英數字、`_`、`-`、`.`，不能以 `.` 開頭，最多 64 字。
 
 **mod 的載入**
