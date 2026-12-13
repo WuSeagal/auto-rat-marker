@@ -11,6 +11,15 @@ namespace AutoRatMarker.Mod
         }
     }
 
+    [HarmonyPatch(typeof(EscapeUIManager), nameof(EscapeUIManager.OpenEscapeMenu))]
+    internal static class OpenEscapeMenuPatch
+    {
+        private static void Postfix(EscapeUIManager __instance)
+        {
+            EscapeMenuButton.OnEscapeMenuOpened(__instance);
+        }
+    }
+
     [HarmonyPatch(typeof(ModConfigWindow), nameof(ModConfigWindow.Open))]
     internal static class ModConfigWindowOpenPatch
     {

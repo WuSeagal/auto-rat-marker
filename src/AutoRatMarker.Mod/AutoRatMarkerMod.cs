@@ -7,6 +7,7 @@ namespace AutoRatMarker.Mod
         public void Init(ModManifest manifest)
         {
             MarkerRuntime.ModId = manifest.ID;
+            MarkerRuntime.Manifest = manifest;
             MarkerRuntime.Config = new MarkerConfig(manifest.ID);
             MarkerRuntime.Current = MarkerRuntime.Config.ReadSettings();
             Debug.Log($"[{manifest.ID}] {manifest.Name} {manifest.ModVersion} ready");
