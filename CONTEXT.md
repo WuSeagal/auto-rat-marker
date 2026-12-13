@@ -26,6 +26,7 @@
 | 標記結果 | 一隻老鼠該亮哪些點、要不要打勾 | `MarkResult` |
 | 標記判斷 | 老鼠快照 ＋ 標記設定 → 標記結果，純邏輯、不碰遊戲 | `MarkEvaluator` |
 | 設定文字 | 標記設定和存檔內文字的互轉，文字帶格式版本號 | `MarkerSettingsCodec` |
+| Esc 鍵規則 | 存檔中按 Esc 時，該關設定視窗、只離開輸入框，還是交給遊戲，純邏輯、不碰遊戲 | `EscapeKeyRule` |
 | 設定鍵 | 設定在存檔文字和遊戲設定視窗裡的 key，例如 `immunity.red.at`、`weight.at`（開關是 `<主體>`，門檻是 `<主體>.at`） | `SettingKeys` |
 
 ## 判斷規則摘要

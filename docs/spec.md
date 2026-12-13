@@ -12,7 +12,7 @@
 | repo／mod ID | `auto-rat-marker` |
 | 顯示名稱 | Auto Rat Marker |
 | 功能 | 依基因與狀態，在老鼠格子右上角畫紅、綠、黃點；體重達標時在右下角打勾 |
-| 改到遊戲的地方 | 物品格的疊加層，postfix `GameItemElement.UpdateMarkOverlay`；暫停選單多一顆按鈕，postfix `EscapeUIManager.OpenEscapeMenu`；設定視窗開啟前換區塊標題，prefix `ModConfigWindow.Open` |
+| 改到遊戲的地方 | 物品格的疊加層，postfix `GameItemElement.UpdateMarkOverlay`；暫停選單多一顆按鈕，postfix `EscapeUIManager.OpenEscapeMenu`；設定視窗開啟前換區塊標題、開啟後記住視窗，prefix／postfix `ModConfigWindow.Open`；存檔中按 Esc 先關設定視窗，prefix `StoreUIManager.ResolveEscape` |
 | 是否動到存檔 | 會：存檔多一筆 mod 設定文字。拿掉 mod 之後存檔照樣能讀（待驗收） |
 | 權限 | 無（遊戲掃描器實測） |
 
@@ -156,7 +156,13 @@
   - 點下去跟「選項」一樣：先關暫停選單，再用 `ModConfigWindow.Open` 開設定視窗。遊戲的設定視窗本身支援存檔中開啟（放在 `meta` 圖層）。
   - mod 不能碰 `ModLoader`（掃描器的禁用類別），所以傳給 `ModConfigWindow.Open` 的 `LoadedMod` 是自己用 `Init` 拿到的 manifest 建的；設定視窗只讀 `Manifest.ID` 和 `Manifest.Name`。
   - 加按鈕失敗時只在 log 記一次錯誤、不往外拋，避免弄壞遊戲的暫停選單。
-  - 存檔中開的設定視窗，遊戲設定成按 Esc 不會關（主選單會關）。
+  - 存檔中開的設定視窗，遊戲設定成按 Esc 不會關（主選單會關），而且遊戲的 Esc 處理（`StoreUIManager.ResolveEscape`）不看這種視窗，按 Esc 會把暫停選單開在設定視窗上面。v0.2.0 起由 mod 自己處理：
+    - prefix `StoreUIManager.ResolveEscape`，用 `EscapeKeyRule.Decide`（設定視窗開著？暫停選單在上面？正在輸入框打字？）決定：
+      - 設定視窗沒開，或暫停選單疊在上面 → 交給遊戲
+      - 正在輸入框打字 → 吃掉這次 Esc、視窗不關（跟主選單一樣，輸入框自己處理 Esc）
+      - 其他 → 關掉設定視窗（跟按 X 一樣，沒套用的修改不留）
+    - 吃掉 Esc 時把遊戲的 `lastEscapeResolvedFrame` 設成這一幀，同一幀第二次呼叫 `ResolveEscape` 不會再開暫停選單。
+    - 設定視窗用 postfix `ModConfigWindow.Open` 的回傳值記住。
 
 **各種情況**
 - 載入存檔（`ModHook.OnGameLoadedEarly`，這時存檔資料已讀入、物品還沒生成）：
@@ -247,7 +253,7 @@ auto-rat-marker/
   - `preview.png`（mod 列表與工作坊的縮圖，放在 mod 根目錄）
   - `Localization/en.csv`、`Localization/zh.csv`
 
-## 7. 自動測試（xUnit，共 41 個：純邏輯 40 個＋manifest 1 個）
+## 7. 自動測試（xUnit，共 49 個：純邏輯 48 個＋manifest 1 個）
 
 ### 7.1 標記判斷：`MarkEvaluatorTests`（22 個）
 
@@ -300,15 +306,25 @@ auto-rat-marker/
 - 用遊戲自己的 `ModLoader.ParseManifestForTools` 讀 `mod/` 資料夾，要被接受，且 ID、DLL 清單、權限（無）正確。
 - 測試專案因此參考遊戲的 `Assembly-CSharp.dll`、`UnityEngine.CoreModule.dll`，而且要複製到測試輸出資料夾才載得到（不加 `Private=false`）。
 
-### 7.5 不寫自動測試、進遊戲驗
+### 7.5 Esc 鍵規則：`EscapeKeyRuleTests`（8 個）
+
+| # | 情況 | 預期 |
+|---|---|---|
+| 1～4 | 設定視窗沒開（暫停選單、打字四種組合） | 交給遊戲 |
+| 5 | 設定視窗開著、上面沒東西、沒在打字 | 關掉設定視窗 |
+| 6 | 設定視窗開著、正在輸入框打字 | 視窗不關 |
+| 7～8 | 設定視窗開著、暫停選單疊在上面（打字與否） | 交給遊戲 |
+
+### 7.6 不寫自動測試、進遊戲驗
 
 - 畫點和勾的位置
 - 設定視窗
 - 暫停選單的「Auto Rat Marker」按鈕（純 Unity UI 接線，xUnit 測不到）
+- Esc 攔截的接線（`ResolveEscape` prefix、記住設定視窗）；判斷本身由 §7.5 測
 - 刷新時機
 - 讀寫存檔的時機
 
-遊戲掃描器的結論已在遊戲外驗過：用遊戲自己的 `ModScanner.ScanWithInactiveBuilds`，配合遊戲 `Managed` 資料夾的 assembly 清單，掃整個 mod 資料夾，結果是未拒絕、權限無、0 finding。最近一次是遊戲 1.0.1.5、含暫停選單按鈕的版本。
+遊戲掃描器的結論已在遊戲外驗過：用遊戲自己的 `ModScanner.ScanWithInactiveBuilds`，配合遊戲 `Managed` 資料夾的 assembly 清單，掃整個 mod 資料夾，結果是未拒絕、權限無、0 finding。最近一次是遊戲 1.0.1.5、v0.2.0（含暫停選單按鈕與 `StoreUIManager.ResolveEscape` prefix）。
 
 ## 8. 進遊戲驗收清單
 
@@ -319,7 +335,7 @@ auto-rat-marker/
 - 改完設定按「套用」後，不用重開畫面就更新
 - 存檔中按 Esc，「選項」下面有「Auto Rat Marker」按鈕，面板沒有溢出；點了打開設定視窗，套用後老鼠立刻更新；關掉再開一次 Esc，按鈕仍只有一顆、面板沒有越來越大
 - 從 Esc 入口改的設定，遊戲存檔、回主選單、重新讀檔後還在
-- 存檔中設定視窗開著時按 Esc：記下實際行為（遊戲把這種視窗設成按 Esc 不關，預期是暫停選單疊在上面），確認不會卡住、關得掉
+- 存檔中設定視窗開著時按 Esc：視窗關掉，不會跳出暫停選單；正在輸入框打字時按 Esc 只離開輸入框；視窗關掉後按 Esc 照常開暫停選單
 - 體重達標的老鼠右下打勾（對照提示框的克數）
 - 拖曳中的老鼠（假影）上也看得到點和勾
 - 存檔 A、B 設不同門檻，來回切換後各自正確
@@ -352,7 +368,7 @@ auto-rat-marker/
 
 **掃描器**
 - 掃描器只禁止碰 mod 系統本身的 15 個類別（`ModLoader`、`ModTrust` 等）。
-- `GameItemElement`、`ModConfigWindow` 可以 patch。
+- `GameItemElement`、`ModConfigWindow`、`EscapeUIManager`、`StoreUIManager` 可以 patch（實掃確認）。
 - 反射只能用在遊戲和 mod 自己的型別上。Harmony 的 `___欄位` 注入是 Harmony 在 patch 時做的，不算 mod 的 IL。
 
 **畫面**

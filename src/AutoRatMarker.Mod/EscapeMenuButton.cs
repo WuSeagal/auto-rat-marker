@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -15,8 +14,6 @@ namespace AutoRatMarker.Mod
         private const string OptionButtonName = "ButtonOption";
         private const string OptionHandlerName = nameof(EscapeUIManager.OnOption);
 
-        private static readonly HashSet<string> LoggedFailures = new HashSet<string>();
-
         public static void OnEscapeMenuOpened(EscapeUIManager escapeMenu)
         {
             try
@@ -25,7 +22,7 @@ namespace AutoRatMarker.Mod
             }
             catch (Exception exception)
             {
-                LogFailureOnce("Adding the settings button to the escape menu failed", exception);
+                FailureLog.Once("Adding the settings button to the escape menu failed", exception);
             }
         }
 
@@ -156,18 +153,8 @@ namespace AutoRatMarker.Mod
             }
             catch (Exception exception)
             {
-                LogFailureOnce("Opening the settings from the escape menu failed", exception);
+                FailureLog.Once("Opening the settings from the escape menu failed", exception);
             }
-        }
-
-        private static void LogFailureOnce(string context, Exception exception)
-        {
-            if (!LoggedFailures.Add(context + " | " + exception.GetType().FullName + ": " + exception.Message))
-            {
-                return;
-            }
-
-            Debug.LogError($"[{MarkerRuntime.ModId}] {context}: {exception}");
         }
     }
 }
