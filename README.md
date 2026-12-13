@@ -32,6 +32,7 @@ A mod for **Probably Stolen** that marks every rat at a glance: red, green and y
 
 | 版本 | 下載 | 說明 |
 |---|---|---|
+| v0.2.0（預先發行） | [auto-rat-marker-v0.2.0.zip](https://github.com/WuSeagal/auto-rat-marker/releases/download/v0.2.0/auto-rat-marker-v0.2.0.zip) | [更新說明與安裝步驟](https://github.com/WuSeagal/auto-rat-marker/releases/tag/v0.2.0) |
 | v0.1.0（預先發行） | [auto-rat-marker-v0.1.0.zip](https://github.com/WuSeagal/auto-rat-marker/releases/download/v0.1.0/auto-rat-marker-v0.1.0.zip) | [更新說明與安裝步驟](https://github.com/WuSeagal/auto-rat-marker/releases/tag/v0.1.0) |
 
 所有版本：[Releases](https://github.com/WuSeagal/auto-rat-marker/releases)
@@ -47,7 +48,7 @@ A mod for **Probably Stolen** that marks every rat at a glance: red, green and y
 4. 開遊戲，到主選單的「Mods」畫面啟用 Auto Rat Marker，再重開遊戲。
 
 **放錯位置的常見情況**
-- 用「解壓縮全部」會多包一層，變成 `Mods\auto-rat-marker-v0.1.0\auto-rat-marker\`，遊戲只看 `Mods` 下一層，會找不到 mod。把裡面那層 `auto-rat-marker` 拉出來放到 `Mods` 底下即可。
+- 用「解壓縮全部」會多包一層，變成 `Mods\auto-rat-marker-v0.2.0\auto-rat-marker\`，遊戲只看 `Mods` 下一層，會找不到 mod。把裡面那層 `auto-rat-marker` 拉出來放到 `Mods` 底下即可。
 - 更新版本時，先刪掉舊的 `Mods\auto-rat-marker` 資料夾，再放新的。
 - 已經訂閱工作坊版就不要再手動放一份，同一個 mod 會出現兩份。
 
@@ -57,7 +58,7 @@ A mod for **Probably Stolen** that marks every rat at a glance: red, green and y
 
 打開設定有兩個地方，打開的是同一個設定視窗：
 - 主選單：「Mods」畫面 → Auto Rat Marker 的設定。
-- 存檔中：按 Esc 開暫停選單 → 「選項」下面的「Auto Rat Marker」按鈕。
+- 存檔中：按 Esc 開暫停選單 → 「選項」下面的「Auto Rat Marker」按鈕。設定視窗開著時按 Esc 會關掉它，跟按右上角 X 一樣，沒按「套用」的修改不會留（正在輸入框打字時，Esc 只會離開輸入框）。
 
 改完按「套用」，畫面上的老鼠會立刻更新。
 

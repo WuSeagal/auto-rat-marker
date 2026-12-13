@@ -25,12 +25,42 @@ namespace AutoRatMarker.Mod
     {
         private static void Prefix(LoadedMod mod)
         {
-            if (mod?.Manifest == null || mod.Manifest.ID != MarkerRuntime.ModId)
+            if (!IsThisMod(mod))
             {
                 return;
             }
 
             MarkerRuntime.Config.RefreshSectionTitles();
+        }
+
+        private static void Postfix(LoadedMod mod, CustomUIWindow __result)
+        {
+            if (!IsThisMod(mod))
+            {
+                return;
+            }
+
+            SettingsWindowEscape.Track(__result);
+        }
+
+        private static bool IsThisMod(LoadedMod mod)
+        {
+            return mod?.Manifest != null && mod.Manifest.ID == MarkerRuntime.ModId;
+        }
+    }
+
+    [HarmonyPatch(typeof(StoreUIManager), nameof(StoreUIManager.ResolveEscape))]
+    internal static class ResolveEscapePatch
+    {
+        private static bool Prefix(StoreUIManager __instance, ref bool __result, ref int ___lastEscapeResolvedFrame)
+        {
+            if (SettingsWindowEscape.LetGameResolve(__instance, ref ___lastEscapeResolvedFrame))
+            {
+                return true;
+            }
+
+            __result = true;
+            return false;
         }
     }
 }
